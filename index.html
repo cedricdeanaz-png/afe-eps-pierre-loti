@@ -837,6 +837,86 @@ h3.sub{font-size:16px;margin:22px 0 10px;color:var(--navy)}
     </div>
   </div>
 
+  <h2>Partager l'atelier entre tous les appareils</h2>
+  <div class="constat" style="border-left-color:var(--navy2)">
+    <b style="color:var(--navy2)">Pourquoi</b>
+    <p>Sans réglage, chaque téléphone garde ses propres données. Pour que tous les collègues voient le même parc (signalements, réparations, états, stock), l'application s'appuie sur un petit coffre commun dans Google. On le crée une seule fois, puis chacun branche son téléphone.</p>
+  </div>
+  <div class="grid2">
+    <div class="tool">
+      <div class="tt">Une seule fois · sur un ordinateur</div>
+      <h3>1. Créer le coffre commun</h3>
+      <div class="cklist" id="shareCheck1"></div>
+    </div>
+    <div class="tool">
+      <div class="tt">Sur chaque téléphone</div>
+      <h3>2. Brancher les appareils</h3>
+      <div class="cklist" id="shareCheck2"></div>
+      <p class="muted" style="margin:8px 0 0">Les modifications partent tout de suite. Les autres appareils se mettent à jour à l'ouverture de l'application, puis toutes les minutes.</p>
+    </div>
+  </div>
+  <div class="tool" style="margin-top:14px">
+    <div class="tt">Script à coller dans Google Apps Script</div>
+    <h3>Le code du coffre commun</h3>
+    <p class="muted">Changez la clé d'équipe à la ligne <code>CLE_EQUIPE</code> avant de déployer. Ce code ne doit pas être déposé sur GitHub.</p>
+    <div class="row" style="margin-bottom:8px"><button class="btn sm" id="gsCopy">Copier le script</button><a class="btn ghost sm" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Ouvrir Google Apps Script ↗</a></div>
+    <pre id="gsCode" style="max-height:260px;overflow:auto;background:#0f1733;color:#e8ecff;border-radius:12px;padding:14px;font-size:12.5px;line-height:1.45;white-space:pre">/**
+ * Atelier VTT — Lycée Pierre Loti
+ * Stockage partagé des données de l&#x27;application vtt.html
+ *
+ * Mise en place (5 minutes) :
+ * 1. Sur script.google.com, créer un nouveau projet et coller ce code.
+ * 2. Remplacer la clé d&#x27;équipe ci-dessous par un mot de passe simple.
+ * 3. Déployer &gt; Nouveau déploiement &gt; Application Web
+ *    - Exécuter en tant que : moi
+ *    - Qui a accès : tout le monde
+ * 4. Copier l&#x27;adresse « /exec » obtenue et la coller, avec la clé,
+ *    dans l&#x27;application (onglet Plus &gt; Partage entre collègues).
+ *
+ * Les données sont enregistrées dans un fichier JSON sur le Drive du compte
+ * qui a déployé le script.
+ */
+
+const CLE_EQUIPE = &#x27;pierreloti-vtt&#x27;;          // à modifier
+const NOM_FICHIER = &#x27;atelier-vtt-pierre-loti.json&#x27;;
+
+function fichier_() {
+  const it = DriveApp.getFilesByName(NOM_FICHIER);
+  return it.hasNext() ? it.next() : DriveApp.createFile(NOM_FICHIER, &#x27;{}&#x27;, &#x27;application/json&#x27;);
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  if (!e || !e.parameter || e.parameter.key !== CLE_EQUIPE) return json_({ error: &#x27;clé invalide&#x27; });
+  const contenu = fichier_().getBlob().getDataAsString() || &#x27;{}&#x27;;
+  return ContentService.createTextOutput(contenu).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const corps = JSON.parse(e.postData.contents);
+    if (corps.key !== CLE_EQUIPE) return json_({ ok: false, error: &#x27;clé invalide&#x27; });
+    if (!corps.data || !Array.isArray(corps.data.bikes)) return json_({ ok: false, error: &#x27;données invalides&#x27; });
+    fichier_().setContent(JSON.stringify(corps.data));
+    return json_({ ok: true });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+</pre>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card soft"><h3>Sans réseau</h3><p>Le badge passe à « Hors ligne » : la modification reste sur le téléphone. Il faut la refaire, ou faire une autre action une fois reconnecté, pour l'envoyer.</p></div>
+    <div class="card soft"><h3>Deux modifications en même temps</h3><p>C'est la dernière qui l'emporte. Avec quelques utilisateurs, cela n'arrive pratiquement pas.</p></div>
+  </div>
+
   <h2>Déroulé — 90 min</h2>
   <ol class="phases">
     <li><span class="d">10 min</span><b>Prise en main</b><p>Chacun ouvre l'application sur son téléphone, saisit son nom et fait un signalement test.</p></li>
@@ -1347,6 +1427,31 @@ $('#printBtn').onclick = () => window.print();
   const sync = () => { const p = (location.hash || '#accueil').slice(1);
     $$('.sd-item').forEach(x => { const on = x.dataset.p === p; x.classList.toggle('on', on); if(on) x.classList.add('open'); }); };
   window.addEventListener('hashchange', sync); sync();
+}
+
+/* ================= PARTAGE ATELIER VTT ================= */
+{
+  const mk = (el, key, items) => { let st = {}; try{ st = JSON.parse(localStorage.getItem('afepl-'+key)) || {}; }catch(e){}
+    const draw = () => $(el).innerHTML = items.map((x,i) => `<button class="ck ${st[i]?'on':''}" data-i="${i}"><i></i><span>${x}</span></button>`).join('');
+    $(el).onclick = e => { const b = e.target.closest('.ck'); if(!b) return; st[b.dataset.i] = !st[b.dataset.i]; try{ localStorage.setItem('afepl-'+key, JSON.stringify(st)); }catch(e){} draw(); }; draw(); };
+  mk('#shareCheck1', 'share1', [
+    'Aller sur script.google.com avec un compte Google, puis « Nouveau projet »',
+    'Effacer le code présent et coller le script ci-dessous',
+    'Remplacer la clé d\'équipe à la ligne CLE_EQUIPE (ex. loti-velos-2026), puis enregistrer',
+    'Déployer → Nouveau déploiement → engrenage → Application Web',
+    'Exécuter en tant que : Moi · Qui a accès : Tout le monde → Déployer',
+    'Accepter les autorisations (si « application non vérifiée » : Paramètres avancés → Accéder au projet)',
+    'Copier l\'adresse qui se termine par /exec'
+  ]);
+  mk('#shareCheck2', 'share2', [
+    'Ouvrir l\'atelier VTT (QR code ou bouton ci-dessus)',
+    'Onglet « Plus » → rubrique « Partage entre collègues »',
+    'Coller l\'adresse /exec et la clé d\'équipe',
+    'Toucher « Enregistrer et synchroniser »',
+    'Vérifier que le badge en haut à droite affiche « Partagé » (pastille verte)',
+    'Le premier appareil branché fournit la base commune : brancher d\'abord celui qui contient déjà des vélos saisis'
+  ]);
+  $('#gsCopy').onclick = () => copy($('#gsCode').textContent);
 }
 
 route();
