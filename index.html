@@ -465,6 +465,15 @@ h3.sub{font-size:16px;margin:22px 0 10px;color:var(--navy)}
   .burger{display:grid;place-items:center}
 }
 
+
+.appgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}
+.appcard{display:flex;gap:16px;align-items:flex-start;border-top:5px solid var(--c);position:relative}
+.appcard .qr{flex-shrink:0;background:#fff;padding:8px;border-radius:12px;box-shadow:var(--sh);width:118px;height:118px}
+.appcard .qr img,.appcard .qr canvas{width:100%!important;height:auto!important;display:block}
+.appcard h3{color:var(--c);margin-bottom:4px}
+.appcard p{font-size:14px;color:var(--muted);margin:0 0 10px}
+.appcard .btn{background:var(--c);white-space:nowrap}
+@media(max-width:480px){.appcard{flex-direction:column}.appcard .qr{width:140px;height:140px}}
 @media print{header.top{position:static}nav.tabs{display:none}#side,.burger{display:none}body{padding-left:0}}
 </style>
 </head>
@@ -523,6 +532,10 @@ h3.sub{font-size:16px;margin:22px 0 10px;color:var(--navy)}
     <div class="card soft"><h3>Des outils qui durent</h3><p>Un parc VTT suivi au quotidien, des cartes de CO exploitées, des ressources rassemblées au même endroit.</p></div>
   </div>
 
+  <h2>Les applications de la formation</h2>
+  <p>Trois outils à utiliser avec les élèves et l'équipe. Scannez le QR code avec un téléphone, ou ouvrez le lien.</p>
+  <div class="appgrid"><div class="card appcard" style="--c:#e3382c"><div class="qr" data-qr="https://cedricdeanaz-png.github.io/afe-eps-pierre-loti/step.html"></div><div class="at"><h3>Pilote ta séquence · Step</h3><p>Pour la classe : trois scores parlants (sécurité, réalisation, collectif), blocs à droite et à gauche, musique 120 à 155 BPM, procédés chorégraphiques, grille en 4 degrés.</p><a class="btn" href="https://cedricdeanaz-png.github.io/afe-eps-pierre-loti/step.html" target="_blank" rel="noopener">Ouvrir l'application ↗</a></div></div><div class="card appcard" style="--c:#2c3f95"><div class="qr" data-qr="https://cedricdeanaz-png.github.io/afe-eps-pierre-loti/tennis-de-table.html"></div><div class="at"><h3>Pilote ta séquence · Tennis de table</h3><p>Pour la classe : match en 20 points avec super-point, quatre projets annoncés (placement, vitesse, combinés), ateliers conseillés, grille en 4 degrés.</p><a class="btn" href="https://cedricdeanaz-png.github.io/afe-eps-pierre-loti/tennis-de-table.html" target="_blank" rel="noopener">Ouvrir l'application ↗</a></div></div><div class="card appcard" style="--c:#1fa463"><div class="qr" data-qr="https://cedricdeanaz-png.github.io/atelier-vtt-pierre-loti/"></div><div class="at"><h3>Atelier VTT</h3><p>Gestion du parc de 50 vélos : états en couleur, signalements, réparations, stock. Partagé entre tous les téléphones de l'équipe.</p><a class="btn" href="https://cedricdeanaz-png.github.io/atelier-vtt-pierre-loti/" target="_blank" rel="noopener">Ouvrir l'application ↗</a></div></div></div>
+
   <h2>Les modules</h2>
   <div class="grid" id="modCards" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))"></div>
 
@@ -555,6 +568,9 @@ h3.sub{font-size:16px;margin:22px 0 10px;color:var(--navy)}
     </div>
     <a class="btn" href="https://cedricdeanaz-png.github.io/afe-eps-pierre-loti/ressources/step/carnet-entrainement-step-pierre-loti.pdf" target="_blank" rel="noopener">Carnet d'entraînement ↓</a>
   </div>
+
+  <h2>L'application pour la classe</h2>
+  <div class="appgrid" style="margin-bottom:16px"><div class="card appcard" style="--c:#e3382c"><div class="qr" data-qr="https://cedricdeanaz-png.github.io/afe-eps-pierre-loti/step.html"></div><div class="at"><h3>Pilote ta séquence · Step</h3><p>Pour la classe : trois scores parlants (sécurité, réalisation, collectif), blocs à droite et à gauche, musique 120 à 155 BPM, procédés chorégraphiques, grille en 4 degrés.</p><a class="btn" href="https://cedricdeanaz-png.github.io/afe-eps-pierre-loti/step.html" target="_blank" rel="noopener">Ouvrir l'application ↗</a></div></div></div>
 
   <div class="constat">
     <b>Ce qui a été dit en novembre 2025</b>
@@ -720,6 +736,9 @@ h3.sub{font-size:16px;margin:22px 0 10px;color:var(--navy)}
     </div>
     <a class="btn ghost" target="_blank" rel="noopener" id="lnk-tt">Dossier tennis de table ↗</a>
   </div>
+
+  <h2>L'application pour la classe</h2>
+  <div class="appgrid" style="margin-bottom:16px"><div class="card appcard" style="--c:#2c3f95"><div class="qr" data-qr="https://cedricdeanaz-png.github.io/afe-eps-pierre-loti/tennis-de-table.html"></div><div class="at"><h3>Pilote ta séquence · Tennis de table</h3><p>Pour la classe : match en 20 points avec super-point, quatre projets annoncés (placement, vitesse, combinés), ateliers conseillés, grille en 4 degrés.</p><a class="btn" href="https://cedricdeanaz-png.github.io/afe-eps-pierre-loti/tennis-de-table.html" target="_blank" rel="noopener">Ouvrir l'application ↗</a></div></div></div>
 
   <div class="constat">
     <b>Où en est-on depuis novembre 2025</b>
@@ -1453,6 +1472,9 @@ $('#printBtn').onclick = () => window.print();
   ]);
   $('#gsCopy').onclick = () => copy($('#gsCode').textContent);
 }
+
+/* ================= QR CODES DES APPLICATIONS ================= */
+{ $$('[data-qr]').forEach(el => { if(window.QRCode) new QRCode(el, {text: el.dataset.qr, width: 220, height: 220, colorDark:'#12305f'}); }); }
 
 route();
 </script>
